@@ -26,6 +26,24 @@ jobs:
           echo 'e82e2ee4504de9fe6e5dbbcc511a860726de8ddf93cbd1a52dd3c9b71239c369  ember-rift-hunt-v80.zip' | sha256sum --check
           unzip -q ember-rift-hunt-v80.zip -d public
           test -s public/index.html
+      - name: Isolate saves from other games on the same Pages domain
+        working-directory: public
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          index = Path('index.html')
+          html = index.read_text()
+          for name in ['bestiary', 'endgame', 'expedition-metrics', 'save-recovery', 'training']:
+              file = Path(name + '.js')
+              source = file.read_text()
+              updated, count = re.subn(r"'ember-(v[23](?:-backups|-recovery-source)?|bestiary-v1|endings-v1|expedition-metrics-v1|training-config-v1)'", r"'ember-rift-hunt-\1'", source)
+              assert count, file
+              file.write_text(updated)
+              html, count = re.subn(re.escape(file.name) + r'\?v=[^"]+', file.name + '?v=pages-v80', html)
+              assert count == 1, file
+          index.write_text(html)
+          PY
       - uses: actions/upload-pages-artifact@v3
         with:
           path: public
