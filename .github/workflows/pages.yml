@@ -2,7 +2,7 @@ name: Publish V80 to GitHub Pages
 on:
   push:
     branches: [main]
-    paths: ['.github/workflows/pages.yml']
+    paths: ['.github/workflows/pages.yml', 'scripts/*.py']
   workflow_dispatch:
 permissions:
   contents: read
@@ -18,6 +18,9 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: Load verified V80 game files
         env:
           GH_TOKEN: ${{ github.token }}
@@ -44,6 +47,13 @@ jobs:
               assert count == 1, file
           index.write_text(html)
           PY
+      - name: Pack and verify the game before deployment
+        run: |
+          cp -a --reflink=auto public baseline
+          python3 scripts/pack-startup.py public
+          python3 -m venv "$RUNNER_TEMP/load-qa"
+          "$RUNNER_TEMP/load-qa/bin/pip" -q install 'playwright==1.55.0'
+          "$RUNNER_TEMP/load-qa/bin/python" scripts/verify-startup.py
       - uses: actions/upload-pages-artifact@v3
         with:
           path: public
