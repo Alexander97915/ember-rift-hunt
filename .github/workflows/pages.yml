@@ -2,7 +2,7 @@ name: Publish V80 to GitHub Pages
 on:
   push:
     branches: [main]
-    paths: ['.github/workflows/pages.yml', 'scripts/*.py']
+    paths: ['.github/workflows/pages.yml', 'scripts/*.py', 'overlays/**']
   workflow_dispatch:
 permissions:
   contents: read
@@ -50,6 +50,7 @@ jobs:
       - name: Pack and verify the game before deployment
         run: |
           cp -a --reflink=auto public baseline
+          python3 scripts/install-gear-art.py public
           python3 scripts/pack-startup.py public
           python3 -m venv "$RUNNER_TEMP/load-qa"
           "$RUNNER_TEMP/load-qa/bin/pip" -q install 'playwright==1.55.0'

@@ -75,6 +75,12 @@ async def battle(browser, origin, width, height):
     await page.reload(wait_until="domcontentloaded")
     assert expected == await page.evaluate(state)
     assert await page.locator(".field-enemy .hunt-enemy img").first.evaluate("i=>i.decode().then(()=>i.naturalWidth>0)")
+    for key in ['trainingSword', 'oathSword', 'crownSword', 'bastionLance', 'dragonLance', 'judgmentCrown']:
+        await page.evaluate("key => showGearCodex({query: GEAR[key].name, selected: key})", key)
+        img = page.locator(".gear-codex-detail .gear-art img").first
+        assert await img.get_attribute("src") == f"assets/gear-painted/{key}-v2.webp"
+        assert await img.evaluate("img => img.decode().then(() => img.naturalWidth === 512 && img.naturalHeight === 512)")
+    print(f"PASS {width} six unique knight item icons in equipment codex", flush=True)
     assert not errors, errors
     await ctx.close()
 
