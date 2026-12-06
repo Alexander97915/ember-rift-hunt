@@ -1,7 +1,8 @@
 name: Publish V80 to GitHub Pages
 on:
-  release:
-    types: [published]
+  push:
+    branches: [main]
+    paths: ['.github/workflows/pages.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -12,7 +13,6 @@ concurrency:
   cancel-in-progress: false
 jobs:
   publish:
-    if: github.event_name == 'workflow_dispatch' || github.event.release.tag_name == 'v80'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
